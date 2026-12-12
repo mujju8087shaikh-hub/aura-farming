@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090612" />
+  <meta name="description" content="Aura Farming - play the Aura game in your browser." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <title>Aura Farming | Aura Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b1035 0%, #090612 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .site-intro {
+      text-align: center;
+      padding: 20px 14px 10px;
+    }
+
+    .site-title {
+      font-size: clamp(1.7rem, 8vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff9a00, #ff2a85, #00e5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+    }
+
+    .site-description {
+      color: #cfc7e6;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .header {
+      text-align: center;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .game-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff9a00, #ff2a85, #00e5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255, 154, 0, 0.2);
+      border: 1px solid #ff9a00;
+      color: #ffd180;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: #b0a8c8;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    .orb-zone {
+      position: relative;
+      height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .orb {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6cc, #ff8c00 45%, #ff1e56 85%, #4a001f 100%);
+      box-shadow: 0 0 35px #ff6a00, 0 0 70px rgba(255, 30, 86, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .orb:active {
+      transform: scale(0.91);
+    }
+
+    .tap-hint {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #cfc7e6;
+    }
+
+    .float-text {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #ffd54f;
+      pointer-events: none;
+      animation: floatUp 0.8s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.25); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #ffcf70;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .situation-text {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #eae4ff;
+      margin-bottom: 10px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .choice-btn:hover {
+      background: rgba(255, 154, 0, 0.25);
+    }
+
+    .choice-btn:focus-visible,
+    .buy-btn:focus-visible,
+    .apk-btn:focus-visible {
+      outline: 2px solid #00e5ff;
+      outline-offset: 3px;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .upgrade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upgrade-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .upg-info h4 {
+      font-size: 0.9rem;
+      color: #fff;
+    }
+
+    .upg-info p {
+      font-size: 0.75rem;
+      color: #a89ec9;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #ff8c00, #ff2a85);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      min-width: 84px;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .apk-download-box {
+      text-align: center;
+      margin: 6px 0 24px;
+    }
+
+    .apk-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00e5ff, #7928ca);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25);
+    }
+
+    .apk-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .download-note {
+      color: #cfc7e6;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-top: 9px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="site-intro">
+      <h1 class="site-title">Aura Farming</h1>
+      <p class="site-description">Play Aura right here in your browser.</p>
+    </header>
+
+    <section class="header" aria-label="Aura game rank">
+      <div class="game-title">AURA</div>
+      <div class="rank-badge" id="rankBadge">Rank: Noob Spark</div>
+    </section>
+
+    <section class="stats" aria-label="Game statistics">
+      <div class="stat-box">
+        <div class="stat-label">Aura Points</div>
+        <div class="stat-value" id="auraCount" aria-live="polite">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Per Tap</div>
+        <div class="stat-value" id="perTap">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Auto / Sec</div>
+        <div class="stat-value" id="perSec">0</div>
+      </div>
+    </section>
+
+    <section class="orb-zone" id="orbZone" aria-label="Tap to earn Aura">
+      <button class="orb" id="auraOrb" type="button" aria-label="Tap the fire orb to earn Aura">🔥</button>
+      <div class="tap-hint" id="comboText">Tap the Fire Orb to build Aura!</div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>⚡ Aura Situation Test</span>
+        <span style="font-size:0.75rem; color:#aaa;">Bonus Aura</span>
+      </div>
+      <div class="situation-text" id="situationText">Loading situation...</div>
+      <div class="choices" id="choicesBox"></div>
+      <div class="feedback" id="feedbackText" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">🚀 Aura Upgrades</div>
+      <div class="upgrade-list" id="upgradeList"></div>
+    </section>
+
+    <section class="apk-download-box" aria-label="Android app download">
+      <button class="apk-btn" type="button" disabled>📲 APK download jaldi aa raha hai</button>
+      <p class="download-note">Android APK file abhi add nahi hui hai. APK milne ke baad yahan se download ki ja sakegi; tab tak game browser mein khelein.</p>
+    </section>
+  </main>
+
+  <script>
+    let aura = Number(localStorage.getItem('aura_points')) || 0;
+    let tapPower = Number(localStorage.getItem('aura_tap')) || 1;
+    let autoPower = Number(localStorage.getItem('aura_auto')) || 0;
+    let combo = 1;
+    let lastTapTime = 0;
+
+    const upgrades = [
+      { id: 'u1', name: 'Inner Peace', desc: '+1 Aura per tap', baseCost: 25, count: 0, type: 'tap', value: 1 },
+      { id: 'u2', name: 'Calm Confidence', desc: '+2 Aura per second', baseCost: 60, count: 0, type: 'auto', value: 2 },
+      { id: 'u3', name: 'Sigma Mindset', desc: '+5 Aura per tap', baseCost: 200, count: 0, type: 'tap', value: 5 },
+      { id: 'u4', name: 'Main Character Energy', desc: '+12 Aura per second', baseCost: 500, count: 0, type: 'auto', value: 12 }
+    ];
+
+    const savedCounts = JSON.parse(localStorage.getItem('aura_upgrades') || '{}');
+    upgrades.forEach(u => {
+      if (savedCounts[u.id]) u.count = savedCounts[u.id];
+    });
+
+    const ranks = [
+      { min: 0, name: 'Noob Spark', bg: 'radial-gradient(circle at 35% 35%, #fff6cc, #ff8c00 45%, #ff1e56 85%, #4a001f 100%)', shadow: '0 0 35px #ff6a00' },
+      { min: 250, name: 'Rising Flame', bg: 'radial-gradient(circle at 35% 35%, #ffffff, #ff007f 45%, #7928ca 85%, #240046 100%)', shadow: '0 0 45px #ff007f' },
+      { min: 1000, name: 'Blue Inferno', bg: 'radial-gradient(circle at 35% 35%, #e0ffff, #00c6ff 45%, #0072ff 85%, #001d4a 100%)', shadow: '0 0 55px #00c6ff' },
+      { min: 5000, name: 'Ultimate Aura God', bg: 'radial-gradient(circle at 35% 35%, #ffffff, #00f5d4 40%, #9b5de5 75%, #f15bb5 100%)', shadow: '0 0 70px #00f5d4' }
+    ];
+
+    const situations = [
+      {
+        q: "Sabke saamne aapka phone haath se gir gaya, lekin aapne ek haath se catch kar liya!",
+        options: [
+          { text: "Bina kisi reaction ke shaanti se chalte bano 😎", points: 50, msg: "+50 Aura! Pure cold reaction." },
+          { text: "Zor se chillao 'Dekha mera catch?!'", points: -15, msg: "-15 Aura! Zyada show-off ho gaya." }
+        ]
+      },
+      {
+        q: "Teacher ne achanak mushkil sawal pucha aur aapko sahi jawab pata hai.",
+        options: [
+          { text: "Seedha aur clear jawab dekar baith jao 🔥", points: 75, msg: "+75 Aura! Effortless intelligence." },
+          { text: "Jawab dene ke baad sabko mud kar dekho", points: -10, msg: "-10 Aura! Attitude thoda over tha." }
+        ]
+      },
+      {
+        q: "Barish mein sab bhaag rahe hain, aur aapke paas chhata bhi nahi hai.",
+        options: [
+          { text: "Halke se muskurao aur normal speed se chalo 🌧️", points: 100, msg: "+100 Aura! Main character vibe." },
+          { text: "Bag sar par rakh kar ajeeb tarah bhaago", points: -20, msg: "-20 Aura! Panic mode on." }
+        ]
+      }
+    ];
+
+    let currentSit = 0;
+
+    function getCost(u) {
+      return Math.floor(u.baseCost * Math.pow(1.4, u.count));
+    }
+
+    function saveGame() {
+      localStorage.setItem('aura_points', aura);
+      localStorage.setItem('aura_tap', tapPower);
+      localStorage.setItem('aura_auto', autoPower);
+      const counts = {};
+      upgrades.forEach(u => counts[u.id] = u.count);
+      localStorage.setItem('aura_upgrades', JSON.stringify(counts));
+    }
+
+    function updateUI() {
+      document.getElementById('auraCount').textContent = Math.floor(aura).toLocaleString();
+      document.getElementById('perTap').textContent = tapPower * combo;
+      document.getElementById('perSec').textContent = autoPower;
+
+      let activeRank = ranks[0];
+      for (const r of ranks) {
+        if (aura >= r.min) activeRank = r;
+      }
+      document.getElementById('rankBadge').textContent = 'Rank: ' + activeRank.name;
+      const orb = document.getElementById('auraOrb');
+      orb.style.background = activeRank.bg;
+      orb.style.boxShadow = activeRank.shadow;
+
+      const list = document.getElementById('upgradeList');
+      list.innerHTML = '';
+      upgrades.forEach(u => {
+        const cost = getCost(u);
+        const div = document.createElement('div');
+        div.className = 'upgrade-item';
+        div.innerHTML = `
+          <div class="upg-info">
+            <h4>${u.name} (Lv.${u.count})</h4>
+            <p>${u.desc}</p>
+          </div>
+          <button class="buy-btn" ${aura < cost ? 'disabled' : ''}>${cost} Aura</button>
+        `;
+        div.querySelector('button').onclick = () => {
+          if (aura >= cost) {
+            aura -= cost;
+            u.count++;
+            if (u.type === 'tap') tapPower += u.value;
+            if (u.type === 'auto') autoPower += u.value;
+            saveGame();
+            updateUI();
+          }
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function spawnFloat(x, y, text) {
+      const zone = document.getElementById('orbZone');
+      const rect = zone.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = 'float-text';
+      el.textContent = text;
+      el.style.left = (x - rect.left - 15) + 'px';
+      el.style.top = (y - rect.top - 20) + 'px';
+      zone.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    document.getElementById('auraOrb').addEventListener('pointerdown', (e) => {
+      const now = Date.now();
+      if (now - lastTapTime < 450) {
+        combo = Math.min(5, combo + 1);
+      } else {
+        combo = 1;
+      }
+      lastTapTime = now;
+
+      const gain = tapPower * combo;
+      aura += gain;
+      document.getElementById('comboText').textContent = combo > 1 ? `🔥 ${combo}x Combo Active!` : 'Tap fast for Combo Multiplier!';
+      spawnFloat(e.clientX, e.clientY, `+${gain}`);
+      saveGame();
+      updateUI();
+    });
+
+    function loadSituation() {
+      const sit = situations[currentSit % situations.length];
+      document.getElementById('situationText').textContent = sit.q;
+      const box = document.getElementById('choicesBox');
+      box.innerHTML = '';
+      sit.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          aura = Math.max(0, aura + opt.points);
+          const fb = document.getElementById('feedbackText');
+          fb.textContent = opt.msg;
+          fb.style.color = opt.points >= 0 ? '#69f0ae' : '#ff5252';
+          currentSit++;
+          saveGame();
+          updateUI();
+          setTimeout(() => {
+            fb.textContent = '';
+            loadSituation();
+          }, 1400);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    setInterval(() => {
+      if (autoPower > 0) {
+        aura += autoPower;
+        saveGame();
+        updateUI();
+      }
+    }, 1000);
+
+    loadSituation();
+    updateUI();
+  </script>
+</body>
+</html>
